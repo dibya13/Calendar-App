@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<head>
+    <title>My calendar app</title>
+    <link rel="stylesheet" href="styles.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+</head>
+<body>
+    <div id = "title">
+
+    <h1>My Calendar</h1>
+
+    </div>
+
+    <div id = "toolbar">
+
+
+        <p id = "filter_button">Filter</p>
+
+
+        <input type="date" id = "chooser" value="" />
+
+    </div>
+
+    <h2></h2>
+
+    <div id = "calendar"> 
+        <div class="day-name">Mon</div>
+        <div class="day-name">Tue</div>
+        <div class="day-name">Wed</div>
+        <div class="day-name">Thu</div>
+        <div class="day-name">Fri</div>
+        <div class="day-name">Sat</div>
+        <div class="day-name">Sun</div>
+        <div id="calendar_days"></div>
+    </div>
+
+    <div id = "popup">
+
+        <p id = task></p>
+
+        <button type="button" id="close-btn">&times;</button>
+
+        <h3>Add Event</h3>
+
+        <input type="text" id="event-input" placeholder="Event">
+        
+        <label for="event-time">Time:</label>
+
+        <input type="time" id="event-time" value="09:00">
+        
+        <button type="button" id="save-btn">Save</button>
+
+
+    </div>
+    <script src="script.js"></script>
+
+</body>

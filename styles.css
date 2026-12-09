@@ -1,0 +1,131 @@
+
+
+body {
+    background: #F2F2F2;
+    font-family: Arial, Helvetica, sans-serif;
+  }
+
+  
+
+  h1 {
+    text-align: center;
+    font-size: 60px;
+    margin-top: 0;
+    font-family: 'Trebuchet MS'
+  }
+  
+  #toolbar {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background-color: white;
+    padding: 10px;
+    border-radius: 8px;
+  }
+  
+  #toolbar p {
+    text-decoration: none;
+    color: grey;
+    margin-left: 15px;
+    margin-right:10px;
+    cursor: pointer;
+    user-select: none;
+  }
+  
+  #toolbar p:hover {
+    color: #004499;
+  }
+
+  #chooser {
+    float: right;
+    margin-right: 6px;
+  }
+  
+  #calendar {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    background-color: white;
+    gap: 6px;
+    margin-top: 16px;
+    padding: 10px;
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  
+  #calendar_days {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+  }
+  
+  .day-name {
+    font-weight: bold;
+    text-align: center;
+    padding: 8px 0;
+    background-color: #5FD4FA;
+    border-radius: 5px;
+  }
+  
+  .day {
+    min-height: 90px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    padding: 8px;
+    cursor: pointer;
+  }
+  
+  .day.empty {
+    background-color: #fafafa;
+    border: 1px dashed #eee;
+    cursor: default;
+  }
+  
+  .day.today {
+    border: 2px solid #007bff;
+    background-color: #eef6ff;
+    font-weight: bold;
+  }
+  
+  .day:hover {
+    border: 2px solid #28a745;
+  }
+
+  .day.selected {
+    border: 2px solid #28a745;
+    background-color: #eafaf1;
+  }
+  
+  .event-time {
+    font-size: 12px;
+    background-color: #e2e8f0;
+    padding: 2px 6px;
+    border-radius: 4px;
+    margin-top: 4px;
+  }
+  
+  #popup {
+    display: none;
+    position: fixed;
+    flex-direction: column;
+    gap: 12px;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 1000;
+    background-color: white;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    min-width: 280px;
+  }
+  
+  #close-btn {
+    align-self: flex-end;
+    background: none;
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
+  }
+  
