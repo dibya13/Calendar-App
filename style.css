@@ -1,0 +1,300 @@
+/* =========================================
+   1. Variables & Base Reset
+   ========================================= */
+:root {
+  --bg-page: #f4f6f9;
+  --bg-surface: #ffffff;
+  --bg-muted: #fafafa;
+  --bg-event: #e2e8f0;
+  --bg-today: #eef6ff;
+  --bg-selected: #eafaf1;
+
+  --accent-primary: #007bff;
+  --accent-primary-hover: #0062cc;
+  --accent-header: #5fd4fa;
+  --accent-success: #28a745;
+  --accent-hover-text: #004499;
+
+  --text-main: #1e293b;
+  --text-muted: #64748b;
+  --border-light: #e2e8f0;
+  --border-input: #cbd5e1;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.05);
+  --shadow-popup: 0 20px 40px rgba(0, 0, 0, 0.25);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 24px;
+  background-color: var(--bg-page);
+  color: var(--text-main);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  line-height: 1.5;
+}
+
+/* =========================================
+   2. Typography & Toolbar
+   ========================================= */
+h1 {
+  margin: 0 0 20px;
+  text-align: center;
+  font-size: clamp(2.25rem, 5vw, 3.5rem);
+  font-family: 'Trebuchet MS', sans-serif;
+  letter-spacing: -0.5px;
+}
+
+#toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 18px;
+  background-color: var(--bg-surface);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+#toolbar h2 {
+  margin: 0;
+  font-size: 1.35rem;
+}
+
+#toolbar p {
+  margin: 0;
+  color: var(--text-muted);
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  transition: color 0.15s ease;
+}
+
+#toolbar p:hover {
+  color: var(--accent-hover-text);
+}
+
+#chooser {
+  padding: 6px 10px;
+  border: 1px solid var(--border-input);
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  color: var(--text-main);
+  cursor: pointer;
+}
+
+/* =========================================
+   3. Calendar Grid & Day Cells
+   ========================================= */
+#calendar {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+  margin-top: 16px;
+  padding: 16px;
+  background-color: var(--bg-surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+#calendar_days {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+}
+
+.day-name {
+  padding: 10px 0;
+  background-color: var(--accent-header);
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+  text-align: center;
+  font-size: 0.9rem;
+}
+
+.day {
+  min-height: 100px;
+  padding: 8px;
+  border: 2px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-surface);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.day:hover:not(.empty) {
+  border-color: var(--accent-success);
+}
+
+.day.empty {
+  background-color: var(--bg-muted);
+  border: 1px dashed var(--border-light);
+  cursor: default;
+}
+
+.day.today {
+  border-color: var(--accent-primary);
+  background-color: var(--bg-today);
+  font-weight: 700;
+}
+
+.day.selected {
+  border-color: var(--accent-success);
+  background-color: var(--bg-selected);
+}
+
+/* =========================================
+   4. Event Tags & Modal Popup
+   ========================================= */
+.event-time {
+  margin-top: 6px;
+  padding: 4px 8px;
+  background-color: var(--bg-event);
+  border-radius: 4px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  word-break: break-word;
+}
+
+#popup-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background-color: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(2px);
+}
+
+#popup {
+  display: none;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 1000;
+
+  flex-direction: column;
+  gap: 14px;
+  width: 90%;
+  max-width: 350px;
+  padding: 20px 24px 24px;
+  background-color: var(--bg-surface);
+  border-radius: 14px;
+  box-shadow: var(--shadow-popup);
+  animation: popupFadeIn 0.18s ease-out;
+}
+
+@keyframes popupFadeIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -46%) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+.popup-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+#popup h3 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+#close-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: 50%;
+  color: var(--text-muted);
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+#close-btn:hover {
+  background-color: var(--bg-event);
+  color: var(--text-main);
+}
+
+#event-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 120px;
+  overflow-y: auto;
+}
+
+#event-list:empty {
+  display: none;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-group label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+#event-input,
+#event-time {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border-input);
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  color: var(--text-main);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+#event-input:focus,
+#event-time:focus {
+  outline: none;
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.15);
+}
+
+#save-btn {
+  margin-top: 4px;
+  padding: 11px;
+  background-color: var(--accent-primary);
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+#save-btn:hover {
+  background-color: var(--accent-primary-hover);
+}

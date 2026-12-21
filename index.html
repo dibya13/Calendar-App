@@ -1,58 +1,59 @@
 <!DOCTYPE html>
-<head>
-    <title>My calendar app</title>
-    <link rel="stylesheet" href="styles.css">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>My Calendar App</title>
+        <link rel="stylesheet" href="style.css" />
+    </head>
+    <body>
 
-</head>
-<body>
-    <div id = "title">
+        <h1>My Calendar</h1>
 
-    <h1>My Calendar</h1>
+        <div id="toolbar">
+            <p id="filter_button">Filter</p>
+            <h2></h2>
+            <input type="date" id="chooser" />
+        </div>
 
-    </div>
+        <div id="calendar">
+            <div class="day-name">Mon</div>
+            <div class="day-name">Tue</div>
+            <div class="day-name">Wed</div>
+            <div class="day-name">Thu</div>
+            <div class="day-name">Fri</div>
+            <div class="day-name">Sat</div>
+            <div class="day-name">Sun</div>
 
-    <div id = "toolbar">
+            <div id="calendar_days"></div>
+        </div>
 
+        <!-- Dimmed background behind popup -->
+        <div id="popup-overlay"></div>
 
-        <p id = "filter_button">Filter</p>
+        <!-- Event Modal Popup -->
+        <div id="popup">
+            <div class="popup-header">
+                <h3>Add Event</h3>
+                <button id="close-btn" aria-label="Close popup">&times;</button>
+            </div>
 
+            <div id="event-list"></div>
 
-        <input type="date" id = "chooser" value="" />
+            <div class="form-group">
+                <label for="event-input">Event</label>
+                <input type="text" id="event-input"
+                    placeholder="e.g., CS Lecture" />
+            </div>
 
-    </div>
+            <div class="form-group">
+                <label for="event-time">Time</label>
+                <input type="time" id="event-time" value="09:00" />
+            </div>
 
-    <h2></h2>
+            <button id="save-btn">Save</button>
+        </div>
 
-    <div id = "calendar"> 
-        <div class="day-name">Mon</div>
-        <div class="day-name">Tue</div>
-        <div class="day-name">Wed</div>
-        <div class="day-name">Thu</div>
-        <div class="day-name">Fri</div>
-        <div class="day-name">Sat</div>
-        <div class="day-name">Sun</div>
-        <div id="calendar_days"></div>
-    </div>
-
-    <div id = "popup">
-
-        <p id = task></p>
-
-        <button type="button" id="close-btn">&times;</button>
-
-        <h3>Add Event</h3>
-
-        <input type="text" id="event-input" placeholder="Event">
-        
-        <label for="event-time">Time:</label>
-
-        <input type="time" id="event-time" value="09:00">
-        
-        <button type="button" id="save-btn">Save</button>
-
-
-    </div>
-    <script src="script.js"></script>
-
-</body>
+        <script src="script.js"></script>
+    </body>
+</html>

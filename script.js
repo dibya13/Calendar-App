@@ -1,14 +1,23 @@
-const calendar_days = document.getElementById("calendar_days");
-const popup = document.getElementById("popup");
-const h2 = document.querySelector("h2");
-const dateControl = document.querySelector('input[type="date"]');
-const closeBtn = document.getElementById("close-btn");
-const eventInput = document.getElementById("event-input");
-const saveBtn = document.getElementById("save-btn");
-const eventTime = document.getElementById("event-time");
-const filterBtn = document.getElementById("filter_button")
+// =========================================
+// 1. DOM Elements
+// =========================================
+const calendarDays = document.getElementById("calendar_days"); 
+const monthHeading = document.querySelector("h2");
+const dateControl = document.getElementById("chooser");
+const filterBtn = document.getElementById("filter_button");
 
-// Date Variables
+// Popup Elements
+const popup = document.getElementById("popup");
+const overlay = document.getElementById("popup-overlay");
+const closeBtn = document.getElementById("close-btn");
+const eventList = document.getElementById("event-list");
+const eventInput = document.getElementById("event-input");
+const eventTime = document.getElementById("event-time");
+const saveBtn = document.getElementById("save-btn");
+
+// =========================================
+// 2. App State
+// =========================================
 const now = new Date();
 const currentYear = now.getFullYear();
 const currentMonth = now.getMonth();
@@ -16,88 +25,154 @@ const today = now.getDate();
 
 let year = currentYear;
 let month = currentMonth;
-let activeDayBox = null;
+let selectedDateKey = null;
 
-// Date Selector
-dateControl.addEventListener("change", (event) => {
-  const selectedDate = event.target.value;
+// Load saved events from localStorage (format: { "2026-12-18": [{ time: "09:00", title: "Lecture" }] })
+let events = JSON.parse(localStorage.getItem("calendarEvents")) || {};
 
-  if (selectedDate) {
-    const parts = selectedDate.split("-");
-    year = parseInt(parts[0], 10);
-    month = parseInt(parts[1], 10) - 1; 
+// =========================================
+// 3. Helper Functions
+// =========================================
+function formatDateKey(y, m, d) {
+  const monthStr = String(m + 1).padStart(2, "0");
+  const dayStr = String(d).padStart(2, "0");
+  return `${y}-${monthStr}-${dayStr}`;
+}
 
-    change_months();
+function saveToStorage() {
+  localStorage.setItem("calendarEvents", JSON.stringify(events));
+}
+
+// =========================================
+// 4. Calendar Rendering
+// =========================================
+function renderCalendar() {
+  calendarDays.replaceChildren();
+
+  const monthName = new Date(year, month, 1).toLocaleString("default", { month: "long" }); //toLocaleString converts month number to month name
+  monthHeading.textContent = `${monthName} ${year}`;
+
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const firstDayIndex = (new Date(year, month, 1).getDay() + 6) % 7;
+
+  // Empty spacer cells before the 1st of the month
+  for (let i = 0; i < firstDayIndex; i++) {
+    const emptyBox = document.createElement("div");
+    emptyBox.classList.add("day", "empty");
+    calendarDays.appendChild(emptyBox); //Creates empty boxes for days before the first day of the month
   }
-});
 
+  // Actual days of the month
+  for (let day = 1; day <= daysInMonth; day++) { // Loop through each day of the month and create a box for it
+    const dayBox = document.createElement("div");
+    dayBox.classList.add("day");
+    dayBox.textContent = day;
 
-// Function to change months and render the calendar
-
-function change_months() {
-  calendar_days.replaceChildren();
-
-  const monthName = new Date(year, month, 1).toLocaleString("default", { month: "long" }); // Get the month name based on the current month and year
-  h2.textContent = `${monthName} ${year}`;
-
-  const daysInMonth = new Date(year, month + 1, 0).getDate(); // Get the number of days in the current month
-  const firstDayIndex = (new Date(year, month, 1).getDay() + 6) % 7; // Calculate the index of the first day of the month
-
-  for (let i = 0; i < firstDayIndex; i++) { // Loop to create empty boxes for days before the first day of the month
-    const emptybox = document.createElement("div");
-    emptybox.classList.add("day", "empty");
-    calendar_days.appendChild(emptybox);
-  }
-
-  for (let day = 1; day <= daysInMonth; day++) { // Loop through each day of the month
-    const daybox = document.createElement("div");
-    daybox.classList.add("day"); // Add the "day" class to the daybox
-    daybox.textContent = day;
-
-    daybox.addEventListener("click", () => { 
-      daybox.classList.toggle("selected");
-    });
-
-    daybox.addEventListener("dblclick", () => {
-      activeDayBox = daybox;
-      popup.style.display = "flex";
-
-      const eventList = document.getElementById("event-list");
-      eventList.replaceChildren();
-
-      activeDayBox.querySelectorAll(".event-time").forEach((event) => {
-        eventList.appendChild(event.cloneNode(true));
-      });
-    });
+    const dateKey = formatDateKey(year, month, day); 
 
     if (day === today && month === currentMonth && year === currentYear) {
-      daybox.classList.add("today");
+      dayBox.classList.add("today"); //highlights the current day
     }
 
-    calendar_days.appendChild(daybox);
+    // Render saved events for this date
+    const dayEvents = events[dateKey] || [];
+    dayEvents.forEach((ev) => { // Loop through each event for the day and create a tag for it and append it to the day box
+      const eventTag = document.createElement("div");
+      eventTag.classList.add("event-time");
+      eventTag.textContent = ev.time ? `${ev.time} - ${ev.title}` : ev.title;
+      dayBox.appendChild(eventTag);
+    });
+
+    // Single click to highlight day
+    dayBox.addEventListener("click", () => {
+      dayBox.classList.toggle("selected");
+    });
+
+    // Double click to open popup for this date
+    dayBox.addEventListener("dblclick", () => {
+      openPopup(dateKey);
+    });
+
+    calendarDays.appendChild(dayBox); // Append daybox to Calendar
   }
 }
 
+// =========================================
+// 5. Popup Controls
+// =========================================
+function openPopup(dateKey) {
+  selectedDateKey = dateKey; // Get selected dates key
+  renderPopupEvents();
 
-// Popup functions
-closeBtn.addEventListener("click", () => {
+  popup.style.display = "flex";
+  overlay.style.display = "block";
+  eventInput.focus();
+}
+
+function closePopup() {
   popup.style.display = "none";
+  overlay.style.display = "none";
+  eventInput.value = "";
+  selectedDateKey = null;
+}
+
+function renderPopupEvents() {
+  eventList.replaceChildren(); // Empties all events from the previous selected day
+  const dayEvents = events[selectedDateKey] || [];
+
+  dayEvents.forEach((ev) => { // Loop through all event objects and build a div displaying the time and event
+    const item = document.createElement("div"); 
+    item.classList.add("event-time");
+    item.textContent = ev.time ? `${ev.time} - ${ev.title}` : ev.title;
+    eventList.appendChild(item);
+  });
+}
+
+function addEvent() {
+  const title = eventInput.value.trim();
+  const time = eventTime ? eventTime.value : "";
+
+  if (!title || !selectedDateKey) return;
+
+  if (!events[selectedDateKey]) {
+    events[selectedDateKey] = [];
+  }
+
+  events[selectedDateKey].push({ time, title });
+
+  // Sort events chronologically by time
+  events[selectedDateKey].sort((a, b) => a.time.localeCompare(b.time));
+
+  saveToStorage();
+  renderCalendar();
+  closePopup();
+}
+
+// =========================================
+// 6. Event Listeners & Init
+// =========================================
+dateControl.addEventListener("change", (e) => {
+  if (!e.target.value) return;
+  const [selectedYear, selectedMonth] = e.target.value.split("-");
+  year = parseInt(selectedYear, 10);
+  month = parseInt(selectedMonth, 10) - 1;
+  renderCalendar();
 });
 
-saveBtn.addEventListener("click", () => {
-  const typedtext = eventInput.value.trim();
-  const chosenTime = eventTime ? eventTime.value : "";
+saveBtn.addEventListener("click", addEvent);
+closeBtn.addEventListener("click", closePopup);
+overlay.addEventListener("click", closePopup);
 
-  if (typedtext !== "" && activeDayBox !== null) {
-    const eventTag = document.createElement("div");
-    eventTag.classList.add("event-time");
-    eventTag.textContent = chosenTime ? `${chosenTime} - ${typedtext}` : typedtext;
-    activeDayBox.appendChild(eventTag);
-    eventInput.value = "";
-    popup.style.display = "none";
+// Keyboard shortcuts: Enter to save, Escape to close
+eventInput.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") addEvent();
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && popup.style.display === "flex") {
+    closePopup();
   }
 });
 
-// Render initial month on load
-change_months();
-
+// Initial render
+renderCalendar();
