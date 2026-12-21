@@ -4,7 +4,6 @@
 const calendarDays = document.getElementById("calendar_days"); 
 const monthHeading = document.querySelector("h2");
 const dateControl = document.getElementById("chooser");
-const filterBtn = document.getElementById("filter_button");
 
 // Popup Elements
 const popup = document.getElementById("popup");
@@ -176,3 +175,4 @@ document.addEventListener("keydown", (e) => {
 
 // Initial render
 renderCalendar();
+
